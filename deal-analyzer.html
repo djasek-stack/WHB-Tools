@@ -24,8 +24,8 @@
   <section id="tool">
     <div class="card step">
       <h2>Step 1 — The property</h2>
-      <label>Home address
-        <input type="text" id="in-address" placeholder="Street, City, State ZIP" autocomplete="street-address">
+      <label>Address of the home you want to buy <span class="hint">(the house you're looking at — not your current address)</span>
+        <input type="text" id="in-address" placeholder="e.g. 123 Oak St, Los Angeles, CA 90012" autocomplete="off">
       </label>
       <p><button type="button" id="lookup-btn" class="btn">Look up this home</button></p>
       <p id="lookup-status" class="hint"></p>
@@ -35,9 +35,9 @@
     <div class="card step">
       <h2>Step 2 — Your numbers</h2>
       <div class="grid2">
-        <div><label>Monthly income <span class="hint">(before taxes)</span>
+        <div><label>Monthly pay <span class="hint">(before taxes, all income)</span>
           <input type="number" id="in-income" value="12000" min="0" inputmode="numeric"></label></div>
-        <div><label>Monthly debts <span class="hint">(minimum payments)</span>
+        <div><label>Monthly debts <span class="hint">(car, cards, student loans — the minimum payments)</span>
           <input type="number" id="in-debts" value="600" min="0" inputmode="numeric"></label></div>
         <div><label>Down payment <span class="hint">($)</span>
           <input type="number" id="in-down" value="100000" min="0" inputmode="numeric"></label></div>
@@ -46,8 +46,13 @@
         <div><label>Interest rate <span class="hint">(%)</span>
           <input type="number" id="in-rate" value="6.50" step="0.01" min="0" inputmode="decimal"></label></div>
         <div><label>Loan term <span class="hint">(years)</span>
-          <input type="number" id="in-term" value="30" min="1" max="40" inputmode="numeric"></label></div>
+          <select id="in-term">
+            <option value="30" selected>30</option>
+            <option value="20">20</option>
+            <option value="15">15</option>
+          </select></label></div>
       </div>
+      <p class="hint" id="rate-note">The interest rate is pre-filled with an example rate — change it if a lender has quoted you.</p>
     </div>
 
     <div class="card step">

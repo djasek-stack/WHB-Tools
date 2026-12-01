@@ -32,8 +32,10 @@
             <input type="number" id="in-debts" value="500" min="0" inputmode="numeric"></label></div>
           <div><label>Down payment saved <span class="hint">($)</span>
             <input type="number" id="in-down" value="20000" min="0" inputmode="numeric"></label></div>
-          <div><label>Current rent <span class="hint">($/month)</span>
+          <div><label>Current rent <span class="hint">($/month — put 0 if you don't pay rent)</span>
             <input type="number" id="in-rent" value="2000" min="0" inputmode="numeric"></label></div>
+          <div><label>ZIP code where you plan to buy <span class="hint">(optional)</span>
+            <input type="text" id="in-zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="e.g. 91356"></label></div>
         </div>
       </div>
 
@@ -59,7 +61,7 @@
             <input type="number" id="in-tax" value="1.20" step="0.01" min="0" inputmode="decimal"></label></div>
           <div><label>Home insurance <span class="hint">($/month)</span>
             <input type="number" id="in-ins" value="100" min="0" inputmode="numeric"></label></div>
-          <div><label>PMI rate <span class="hint">(% of loan per year, while down is under 20%)</span>
+          <div><label>Mortgage insurance (PMI) rate <span class="hint">(% of loan per year, while down is under 20%)</span>
             <input type="number" id="in-pmi" value="0.50" step="0.01" min="0" inputmode="decimal"></label></div>
         </div>
         <h3>Cash to close</h3>

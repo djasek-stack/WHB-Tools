@@ -425,7 +425,7 @@ function cleanFields(obj, spec) {
 
 const RUN_SPECS = {
   'know-your-numbers': {
-    inputs: { pay: 'num', debts: 'num', down: 'num', rent: 'num', rate: 'num', lookingPrice: 'num' },
+    inputs: { pay: 'num', debts: 'num', down: 'num', rent: 'num', rate: 'num', lookingPrice: 'num', zip: 'str' },
     results: { comfortableBudget: 'num', homePrice: 'num', allInPayment: 'num', lenderMaxPrice: 'num', cashToClose: 'num' }
   },
   'deal-analyzer': {
