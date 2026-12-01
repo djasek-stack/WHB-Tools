@@ -193,6 +193,17 @@ input[type="text"], input[type="email"], input[type="tel"], input[type="number"]
   background: #fff;
 }
 input:focus { outline: 2px solid var(--steel); outline-offset: 1px; }
+select {
+  width: 100%;
+  min-height: 54px;
+  padding: 14px 13px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 1.15rem;
+  font-weight: 600;
+  background: #fff;
+}
+select:focus { outline: 2px solid var(--steel); outline-offset: 1px; }
 .grid2 { display: grid; grid-template-columns: 1fr; gap: 0 18px; }
 @media (min-width: 640px) { .grid2 { grid-template-columns: 1fr 1fr; } }
 
