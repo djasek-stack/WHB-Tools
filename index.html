@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Tools — The Wise Homebuyer Academy</title>
+<link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <img class="logo-hub" src="/logo.png" alt="The Wise Homebuyer Academy">
+  </div>
+</header>
+<main class="wrap">
+  <h1 class="hub-title">Wise Homebuyer <span class="hub-title-accent">Tools</span></h1>
+  <p class="hub-sub">Free tools to run your own numbers — before a lender or agent runs them for you.</p>
+  <p class="byline">From <strong>Dan Jasek</strong> · <strong>25 years</strong> in mortgage lending ·
+  <strong>owned a mortgage company</strong> · <strong>10,000+ deals closed</strong> as an originator ·
+  Independent education — no commissions.</p>
+
+  <div class="banner">
+    <p><span class="banner-lead">Know your numbers. Build your plan.</span>
+    Pick one tool below — each one opens on its own page. Your first 2 runs on each
+    tool are free — and when you want to save your numbers and unlock the tool,
+    all it takes is your email.</p>
+  </div>
+
+  <div class="tool-cards">
+    <article class="tool-card">
+      <div class="card-head">
+        <span class="num-badge">1</span>
+        <img class="tool-icon" src="/affordability-icon.png" alt="The Home Affordability Analyzer">
+      </div>
+      <h3>The Home Affordability Analyzer</h3>
+      <p class="tool-tag">Put in your pay, debts, and down payment — get the home price that fits your life, your full monthly payment, and the cash you'll need to close.</p>
+      <p><strong class="lbl">What it asks:</strong> your monthly pay, your monthly debts, how much
+      you have saved for a down payment, and what you pay in rent now — plus a few
+      optional details if you want to fine-tune.</p>
+      <p><strong class="lbl">What you get:</strong> the home price that actually fits your life (not just
+      what a lender would approve), your full monthly payment broken down, the cash
+      you'll need at closing, and how buying compares with renting over the years
+      you'll stay.</p>
+      <p class="card-time">About 30 seconds</p>
+      <a class="btn btn-block" href="/know-your-numbers">Try it free →</a>
+    </article>
+    <article class="tool-card">
+      <div class="card-head">
+        <span class="num-badge">2</span>
+        <img class="tool-icon" src="/home-fit-icon.png" alt="The Home Fit Tool">
+      </div>
+      <h3>The Home Fit Tool</h3>
+      <p class="tool-tag">Found a house you love? Enter the address, see the home's details and value, and check it against your income to see if it fits.</p>
+      <p><strong class="lbl">What it asks:</strong> the address of a home you're looking at, then
+      your income, debts, and down payment.</p>
+      <p><strong class="lbl">What you get:</strong> a plain-English verdict on that home — is the price in
+      line with the market, does the payment fit your budget, and is there room to
+      negotiate — backed by the property record and comparable sales.</p>
+      <p class="card-time">About 1 minute</p>
+      <a class="btn btn-block" href="/deal-analyzer">Try it free →</a>
+    </article>
+  </div>
+
+  <footer class="site">
+    <p>The Wise Homebuyer Academy — independent education. No commissions. Just knowledge that puts you in control.</p>
+    <p><a class="privacy-link" href="https://thewisehomebuyer.com/privacy-policy">Privacy Policy</a></p>
+    <p class="disclaimer">Example only — not a rate quote or approval. Actual rates, taxes, insurance and eligibility vary.</p>
+  </footer>
+</main>
+<script>
+  // Point the Privacy Policy link at the configured URL.
+  fetch('/api/config').then(function (r) { return r.json(); }).then(function (cfg) {
+    if (cfg && cfg.privacyPolicyUrl) {
+      document.querySelectorAll('a.privacy-link').forEach(function (a) { a.setAttribute('href', cfg.privacyPolicyUrl); });
+    }
+  }).catch(function () {});
+</script>
+</body>
+</html>
