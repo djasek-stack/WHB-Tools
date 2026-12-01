@@ -3,6 +3,7 @@
   'use strict';
   var M = window.WHBMath;
   var report = null;
+  var firstRunFired = false;
 
   function $(id) { return document.getElementById(id); }
   function num(id, fallback) {
@@ -94,6 +95,10 @@
       box.innerHTML = '<p class="hint">Look up a home in Step 1 and your verdict will appear here.</p>';
       return;
     }
+    if (!firstRunFired) {
+      firstRunFired = true;
+      document.dispatchEvent(new CustomEvent('whb:first-run'));
+    }
     var income = Math.max(0, num('in-income', 0));
     var debts = Math.max(0, num('in-debts', 0));
     var down = Math.max(0, num('in-down', 0));
@@ -157,6 +162,16 @@
       '<p class="hint">Payment breakdown at your offer price: principal &amp; interest ' + money(a.pi) +
       ', taxes ' + money(a.taxes) + ', insurance ' + money(a.insurance) +
       (a.pmi > 0 ? ', PMI ' + money(a.pmi) : '') + ' — all-in ' + money(a.total) + '/mo.</p>';
+
+    // Track the run (address + numbers + verdict), tied to the lead.
+    // The address is the count key: tweaking numbers on the same home
+    // is still the same use; a new home is a new use.
+    if (window.WHBTrack) {
+      window.WHBTrack.run('deal-analyzer',
+        { address: report.address, income: income, debts: debts, down: down, offer: offer, rate: rate, term: term },
+        { value: value, allInPayment: a.total, verdict: overall, priceCheck: priceCheck.status, fitCheck: fitCheck.status, negoCheck: negoCheck.status, isSample: report.isSample === true },
+        report.address);
+    }
   }
 
   function doLookup() {
@@ -194,5 +209,25 @@
     ['in-income', 'in-debts', 'in-down', 'in-offer', 'in-rate', 'in-term'].forEach(function (id) {
       $(id).addEventListener('input', computeVerdict);
     });
+
+    // Free-run lock: after the 2nd home, freeze until they save.
+    var lockFields = ['in-address', 'in-income', 'in-debts', 'in-down', 'in-offer', 'in-rate', 'in-term', 'lookup-btn'];
+    function applyLock() {
+      $('report').classList.add('locked-blur');
+      $('verdict').classList.add('locked-blur');
+      lockFields.forEach(function (id) { $(id).disabled = true; });
+    }
+    function removeLock() {
+      $('report').classList.remove('locked-blur');
+      $('verdict').classList.remove('locked-blur');
+      lockFields.forEach(function (id) { $(id).disabled = false; });
+    }
+    document.addEventListener('whb:locked', function (ev) {
+      if (ev.detail && ev.detail.tool === 'deal-analyzer') applyLock();
+    });
+    document.addEventListener('whb:unlocked', function (ev) {
+      if (ev.detail && ev.detail.tool === 'deal-analyzer') removeLock();
+    });
+    if (window.WHBTrack && window.WHBTrack.locked('deal-analyzer')) applyLock();
   });
 })();

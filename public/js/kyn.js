@@ -6,6 +6,8 @@
   var avgRate = 6.50;      // replaced by /api/rates when it answers
   var rateIsFallback = true;
   var rateWeekOf = null;
+  var firstRunFired = false;
+  var userEdited = false;   // the pre-filled example numbers don't count as a run
 
   function $(id) { return document.getElementById(id); }
   function num(id, fallback) {
@@ -74,6 +76,10 @@
       $('results').innerHTML = html;
       return;
     }
+    if (!firstRunFired && userEdited) {
+      firstRunFired = true;
+      document.dispatchEvent(new CustomEvent('whb:first-run'));
+    }
     html += '<p>Your comfortable monthly housing budget is <strong>' + money(b.comfortable) + '</strong> ' +
       '(28% of your pay, checked against the 36% rule lenders use).</p>';
     html += '<p class="big-number">' + money(price) + '</p>';
@@ -129,6 +135,20 @@
       }
     }
 
+    // Track the run (inputs + headline results), tied to the lead.
+    // Only the visitor's own numbers count — never the pre-filled examples.
+    if (window.WHBTrack && userEdited) {
+      var trackInputs = { pay: pay, debts: debts, down: down, rent: rent, rate: rate };
+      if (Number.isFinite(looking) && looking > 0) trackInputs.lookingPrice = looking;
+      window.WHBTrack.run('know-your-numbers', trackInputs, {
+        comfortableBudget: b.comfortable,
+        homePrice: price,
+        allInPayment: a.total,
+        lenderMaxPrice: lenderPrice,
+        cashToClose: cash.total
+      }, JSON.stringify(trackInputs));
+    }
+
     $('results').innerHTML = html;
   }
 
@@ -145,11 +165,30 @@
       .catch(function () { /* fallback rate already in place */ })
       .then(function () { renderRateLine(); compute(); });
 
-    $('kyn-form').addEventListener('input', compute);
+    $('kyn-form').addEventListener('input', function () { userEdited = true; compute(); });
     $('rate-clear').addEventListener('click', function () {
       $('in-rate-override').value = '';
+      userEdited = true;
       compute();
     });
+
+    // Free-run lock: after the 2nd run, freeze until they save.
+    function applyLock() {
+      $('results').classList.add('locked-blur');
+      $('kyn-form').querySelectorAll('input, button').forEach(function (el) { el.disabled = true; });
+    }
+    function removeLock() {
+      $('results').classList.remove('locked-blur');
+      $('kyn-form').querySelectorAll('input, button').forEach(function (el) { el.disabled = false; });
+    }
+    document.addEventListener('whb:locked', function (ev) {
+      if (ev.detail && ev.detail.tool === 'know-your-numbers') applyLock();
+    });
+    document.addEventListener('whb:unlocked', function (ev) {
+      if (ev.detail && ev.detail.tool === 'know-your-numbers') removeLock();
+    });
+    if (window.WHBTrack && window.WHBTrack.locked('know-your-numbers')) applyLock();
+
     compute();
   });
 })();
