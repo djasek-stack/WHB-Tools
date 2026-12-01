@@ -20,56 +20,8 @@
 <main class="wrap">
   <p class="tool-sub">Put in your pay, debts, and down payment — get the home price that fits your life, your full monthly payment, and the cash you'll need to close.</p>
 
-  <!-- Lead gate -->
-  <section id="gate" class="gate">
-    <h2>The Home Affordability Analyzer — free access</h2>
-    <p><strong>What it asks:</strong> your monthly pay, your monthly debts, how much you
-    have saved for a down payment, and what you pay in rent now.</p>
-    <p><strong>What you get:</strong> the home price that fits your life, your full monthly
-    payment broken down, the cash you'll need at closing, and how buying compares
-    with renting.</p>
-    <button type="button" id="gate-open" class="btn">Get free access</button>
-    <form id="gate-form" class="hidden" novalidate>
-      <label>First name
-        <input type="text" id="gate-first" autocomplete="given-name">
-      </label>
-      <label>Email
-        <input type="email" id="gate-email" autocomplete="email">
-      </label>
-      <label>Phone <span class="hint">(optional)</span>
-        <input type="tel" id="gate-phone" autocomplete="tel">
-      </label>
-      <div class="legal">
-        <p><strong>How your information is used:</strong> when you submit this form, we store
-        your name, email, and phone number (if you give it) so we can run the tools for
-        you and follow up about home buying education. If you check the box below, we may
-        also share your information with partner mortgage lenders, loan originators, real
-        estate agents and brokers, and other service partners, who may contact you about
-        their services.</p>
-        <p>By clicking “Unlock my free tools,” you agree that The Wise Homebuyer and — if you
-        check the box below — its partners may contact you by phone, text, and email,
-        including by automated, prerecorded, or artificial-voice calls and texts, at the
-        number and email you provide, even if your number is on a federal or state Do Not
-        Call list. Consent is not a condition of buying anything. Message and data rates
-        may apply. Reply STOP to any text to opt out.</p>
-        <p>We respect your privacy. No spam, ever.</p>
-        <p><a class="privacy-link" href="https://thewisehomebuyer.com/privacy-policy">Privacy Policy</a> ·
-        California residents: you may opt out of the sale or sharing of your personal
-        information — see the Privacy Policy for how, including the “Do Not Sell or Share
-        My Personal Information” option.</p>
-      </div>
-      <div class="checkline">
-        <input type="checkbox" id="gate-share">
-        <label for="gate-share">Yes, share my information with partner lenders and agents so they can contact me
-          <span class="hint">(optional — the tools unlock either way)</span></label>
-      </div>
-      <p class="form-error" id="gate-error"></p>
-      <button type="submit" class="btn">Unlock my free tools</button>
-    </form>
-  </section>
-
   <!-- The tool -->
-  <section id="tool" class="hidden">
+  <section id="tool">
     <form id="kyn-form">
       <div class="card step">
         <h2>Step 1 — About you, the borrower</h2>
@@ -80,8 +32,10 @@
             <input type="number" id="in-debts" value="500" min="0" inputmode="numeric"></label></div>
           <div><label>Down payment saved <span class="hint">($)</span>
             <input type="number" id="in-down" value="20000" min="0" inputmode="numeric"></label></div>
-          <div><label>Current rent <span class="hint">($/month)</span>
+          <div><label>Current rent <span class="hint">($/month — put 0 if you don't pay rent)</span>
             <input type="number" id="in-rent" value="2000" min="0" inputmode="numeric"></label></div>
+          <div><label>ZIP code where you plan to buy <span class="hint">(optional)</span>
+            <input type="text" id="in-zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="e.g. 91356"></label></div>
         </div>
       </div>
 
@@ -107,7 +61,7 @@
             <input type="number" id="in-tax" value="1.20" step="0.01" min="0" inputmode="decimal"></label></div>
           <div><label>Home insurance <span class="hint">($/month)</span>
             <input type="number" id="in-ins" value="100" min="0" inputmode="numeric"></label></div>
-          <div><label>PMI rate <span class="hint">(% of loan per year, while down is under 20%)</span>
+          <div><label>Mortgage insurance (PMI) rate <span class="hint">(% of loan per year, while down is under 20%)</span>
             <input type="number" id="in-pmi" value="0.50" step="0.01" min="0" inputmode="decimal"></label></div>
         </div>
         <h3>Cash to close</h3>
@@ -126,6 +80,60 @@
     </form>
 
     <section class="results" id="results"></section>
+
+    <!-- Save your numbers -->
+    <section id="savebar" class="gate hidden">
+      <h2>Save your numbers</h2>
+      <p>You get 2 free runs on this tool. Want to keep these numbers — and unlock
+      the tool for good on this device? Save them with your email — no password —
+      and they'll be attached to your plan so we can follow up with education
+      matched to your situation.</p>
+      <p id="save-locked-note" class="hidden"><strong>You've used your 2 free runs.</strong>
+      Save your numbers with your email below to unlock this tool.</p>
+      <form id="save-form" novalidate>
+        <label>Email
+          <input type="email" id="save-email" autocomplete="email">
+        </label>
+        <label>First name <span class="hint">(optional)</span>
+          <input type="text" id="save-first" autocomplete="given-name">
+        </label>
+        <label>Phone <span class="hint">(optional)</span>
+          <input type="tel" id="save-phone" autocomplete="tel">
+        </label>
+        <label>ZIP code where you're looking to buy <span class="hint">(optional)</span>
+          <input type="text" id="save-zip" inputmode="numeric" autocomplete="postal-code" maxlength="10">
+        </label>
+        <div class="legal">
+          <p><strong>How your information is used:</strong> when you save, we store
+          your email, name and phone number (if you give them), the ZIP code where
+          you're looking, the numbers you entered into the tools, and the results
+          they produced, so we can keep your numbers for you and follow up about
+          home buying education. If you check the box below, we may also share your
+          information with partner mortgage lenders, loan originators, real estate
+          agents and brokers, and other service partners, who may contact you about
+          their services.</p>
+          <p>By clicking “Save my numbers,” you agree that The Wise Homebuyer and — if you
+          check the box below — its partners may contact you by phone, text, and email,
+          including by automated, prerecorded, or artificial-voice calls and texts, at the
+          number and email you provide, even if your number is on a federal or state Do Not
+          Call list. Consent is not a condition of buying anything. Message and data rates
+          may apply. Reply STOP to any text to opt out.</p>
+          <p>We respect your privacy. No spam, ever.</p>
+          <p><a class="privacy-link" href="https://thewisehomebuyer.com/privacy-policy">Privacy Policy</a> ·
+          California residents: you may opt out of the sale or sharing of your personal
+          information — see the Privacy Policy for how, including the “Do Not Sell or Share
+          My Personal Information” option.</p>
+        </div>
+        <div class="checkline">
+          <input type="checkbox" id="save-share">
+          <label for="save-share">Yes, share my information with partner lenders and agents so they can contact me
+            <span class="hint">(optional — your numbers save either way)</span></label>
+        </div>
+        <p class="form-error" id="save-error"></p>
+        <button type="submit" class="btn">Save my numbers</button>
+      </form>
+      <p id="save-done" class="hidden"></p>
+    </section>
 
     <p class="disclaimer">Example only — not a rate quote, not a loan approval, and not financial
     advice. Your actual rate, taxes, insurance, and PMI depend on your lender, your credit, and
