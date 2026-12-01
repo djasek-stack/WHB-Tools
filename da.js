@@ -161,7 +161,7 @@
       '</div>' +
       '<p class="hint">Payment breakdown at your offer price: principal &amp; interest ' + money(a.pi) +
       ', taxes ' + money(a.taxes) + ', insurance ' + money(a.insurance) +
-      (a.pmi > 0 ? ', PMI ' + money(a.pmi) : '') + ' — all-in ' + money(a.total) + '/mo.</p>';
+      (a.pmi > 0 ? ', mortgage insurance (PMI) ' + money(a.pmi) : '') + ' — all-in ' + money(a.total) + '/mo.</p>';
 
     // Track the run (address + numbers + verdict), tied to the lead.
     // The address is the count key: tweaking numbers on the same home
@@ -209,6 +209,23 @@
     ['in-income', 'in-debts', 'in-down', 'in-offer', 'in-rate', 'in-term'].forEach(function (id) {
       $(id).addEventListener('input', computeVerdict);
     });
+    $('in-term').addEventListener('change', computeVerdict);
+
+    // Pre-fill the rate with today's national average, like the Analyzer.
+    fetch('/api/rates')
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (j && Number.isFinite(j.rate)) {
+          $('in-rate').value = j.rate.toFixed(2);
+          if (j.isFallback !== true) {
+            var when = j.weekOf ? new Date(j.weekOf + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : '';
+            $('rate-note').textContent = 'The interest rate is pre-filled with today\'s national average 30-year rate' +
+              (when ? ' (Freddie Mac, week of ' + when + ')' : '') + ' — change it if a lender has quoted you.';
+          }
+          computeVerdict();
+        }
+      })
+      .catch(function () { /* the example rate in the form stays */ });
 
     // Free-run lock: after the 2nd home, freeze until they save.
     var lockFields = ['in-address', 'in-income', 'in-debts', 'in-down', 'in-offer', 'in-rate', 'in-term', 'lookup-btn'];

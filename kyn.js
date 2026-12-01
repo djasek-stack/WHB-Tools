@@ -91,7 +91,7 @@
       '<tr><td>Principal &amp; interest</td><td>' + money(a.pi) + '</td></tr>' +
       '<tr><td>Property taxes</td><td>' + money(a.taxes) + '</td></tr>' +
       '<tr><td>Home insurance</td><td>' + money(a.insurance) + '</td></tr>' +
-      (a.pmi > 0 ? '<tr><td>PMI (until you reach 20% equity)</td><td>' + money(a.pmi) + '</td></tr>' : '') +
+      (a.pmi > 0 ? '<tr><td>Mortgage insurance (PMI, until you reach 20% equity)</td><td>' + money(a.pmi) + '</td></tr>' : '') +
       '<tr class="total"><td>All-in payment</td><td>' + money(a.total) + '/mo</td></tr></table>';
 
     html += '<div class="warn"><strong>Approved doesn\'t mean comfortable.</strong> A lender using only the ' +
@@ -140,19 +140,28 @@
     if (window.WHBTrack && userEdited) {
       var trackInputs = { pay: pay, debts: debts, down: down, rent: rent, rate: rate };
       if (Number.isFinite(looking) && looking > 0) trackInputs.lookingPrice = looking;
+      var zipVal = ($('in-zip').value || '').trim();
+      if (/^\d{5}$/.test(zipVal)) trackInputs.zip = zipVal;
+      // The ZIP rides along with the run but doesn't count as a new run by itself.
+      var keyInputs = { pay: pay, debts: debts, down: down, rent: rent, rate: rate };
+      if (Number.isFinite(looking) && looking > 0) keyInputs.lookingPrice = looking;
       window.WHBTrack.run('know-your-numbers', trackInputs, {
         comfortableBudget: b.comfortable,
         homePrice: price,
         allInPayment: a.total,
         lenderMaxPrice: lenderPrice,
         cashToClose: cash.total
-      }, JSON.stringify(trackInputs));
+      }, JSON.stringify(keyInputs));
     }
 
     $('results').innerHTML = html;
   }
 
   document.addEventListener('DOMContentLoaded', function () {
+    try {
+      var savedZip = window.localStorage.getItem('whbLeadZip');
+      if (savedZip) $('in-zip').value = savedZip;
+    } catch (e) { /* storage unavailable — no prefill */ }
     fetch('/api/rates')
       .then(function (r) { return r.json(); })
       .then(function (j) {
