@@ -562,10 +562,17 @@ const server = http.createServer(async (req, res) => {
         const page = pickSiteFile(pageFor[pathname]);
         if (page) return serveFile(res, page);
       }
-      // Static assets: only the site's css/js folders and logo, resolved
-      // root-first with the same fallback. Everything else 404s.
+      // Static assets: only the site's css/js folders and logo. For
+      // css/js, a copy uploaded to the repo root wins over the folder
+      // copy (web uploads often land at the root); otherwise the usual
+      // root-then-public resolution applies. Everything else 404s.
       if (/^\/(css|js)\/[\w.-]+$/.test(pathname) || pathname === '/logo.jpg' || pathname === '/logo.png' || pathname === '/home-fit-icon.png' || pathname === '/affordability-icon.png') {
-        const asset = pickSiteFile(pathname.slice(1));
+        const rel = pathname.slice(1);
+        let asset = null;
+        if (rel.startsWith('css/') || rel.startsWith('js/')) {
+          asset = pickSiteFile(rel.split('/').pop());
+        }
+        if (!asset) asset = pickSiteFile(rel);
         if (asset) return serveFile(res, asset);
       }
     }
