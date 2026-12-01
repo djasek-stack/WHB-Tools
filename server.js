@@ -3,7 +3,8 @@
  *
  * Zero-dependency Node (>= 20) HTTP server. Serves the hub and the two
  * tools, the live Freddie Mac average rate, RentCast property lookups for
- * the Deal Analyzer, and the lead-gate form submissions.
+ * the Deal Analyzer, and the save-your-numbers form submissions (the
+ * tools are open; an email is asked only when a visitor saves).
  *
  * Environment variables (see .env.example / render.yaml):
  *   PORT                - set by Render automatically; defaults to 3000.
@@ -15,10 +16,16 @@
  *                         "stored_only" — delivery is never faked.
  *   PRIVACY_POLICY_URL  - linked from the lead form and page footers.
  *
- * Note on storage: leads and the lookup cache live in data/ on the local
- * disk. On Render that disk resets when the service restarts or redeploys,
- * so treat data/leads.json as a backup — the CC360 webhook is the durable
- * home for leads.
+ * Note on storage: leads, tool runs, and the lookup cache live in data/
+ * on the local disk. On Render that disk resets when the service restarts
+ * or redeploys, so treat data/leads.json and data/runs.json as backups —
+ * the CC360 webhook is the durable home for leads and runs.
+ *
+ * Tool runs: each time a visitor uses a tool, the page POSTs the numbers
+ * they entered and the results they got to /api/runs, tied to the email
+ * (and ZIP) from their lead-gate submission. Runs are stored in
+ * data/runs.json and, when CC360_WEBHOOK_URL is set, also POSTed there
+ * with eventType "tool_run" so the contact's numbers ride along.
  */
 'use strict';
 
@@ -31,6 +38,7 @@ const PORT = process.env.PORT || 3000;
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const DATA_DIR = path.join(__dirname, 'data');
 const LEADS_FILE = path.join(DATA_DIR, 'leads.json');
+const RUNS_FILE = path.join(DATA_DIR, 'runs.json');
 const CACHE_FILE = path.join(DATA_DIR, 'cache.json');
 const PRIVACY_POLICY_URL = process.env.PRIVACY_POLICY_URL || 'https://thewisehomebuyer.com/privacy-policy';
 const CONSENT_VERSION = 'consent_v1';
@@ -349,13 +357,15 @@ async function handleLead(req, res) {
     }
     const firstName = String(body.firstName || '').trim();
     const email = String(body.email || '').trim();
-    if (!firstName || !email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
-      return sendJson(res, 400, { ok: false, error: 'first_name_and_valid_email_required' });
+    if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+      return sendJson(res, 400, { ok: false, error: 'valid_email_required' });
     }
+    const zipRaw = String(body.zip || '').trim();
     const lead = {
       firstName,
       email,
       phone: String(body.phone || '').trim(),
+      zip: /^\d{5}(-\d{4})?$/.test(zipRaw) ? zipRaw : '',
       shareOptIn: body.shareOptIn === true,
       sourceTool: String(body.sourceTool || '').trim().slice(0, 40),
       timestamp: new Date().toISOString(),
@@ -383,6 +393,98 @@ async function handleLead(req, res) {
       return sendJson(res, 500, { ok: false, error: 'storage_failed' });
     }
     return sendJson(res, 200, { ok: true, deliveryStatus: lead.deliveryStatus });
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/* POST /api/runs — store one tool run (inputs + results), tied to     */
+/* the lead's email and ZIP; forward to CC360 if configured            */
+/* ------------------------------------------------------------------ */
+
+function cleanNum(v) {
+  const n = Number(v);
+  return Number.isFinite(n) ? Math.round(n * 100) / 100 : null;
+}
+
+function cleanFields(obj, spec) {
+  const out = {};
+  if (!obj || typeof obj !== 'object') return out;
+  for (const key of Object.keys(spec)) {
+    if (spec[key] === 'num') {
+      const n = cleanNum(obj[key]);
+      if (n !== null) out[key] = n;
+    } else if (spec[key] === 'str') {
+      const s = String(obj[key] == null ? '' : obj[key]).trim().slice(0, 200);
+      if (s) out[key] = s;
+    } else if (spec[key] === 'bool') {
+      if (typeof obj[key] === 'boolean') out[key] = obj[key];
+    }
+  }
+  return out;
+}
+
+const RUN_SPECS = {
+  'know-your-numbers': {
+    inputs: { pay: 'num', debts: 'num', down: 'num', rent: 'num', rate: 'num', lookingPrice: 'num' },
+    results: { comfortableBudget: 'num', homePrice: 'num', allInPayment: 'num', lenderMaxPrice: 'num', cashToClose: 'num' }
+  },
+  'deal-analyzer': {
+    inputs: { address: 'str', income: 'num', debts: 'num', down: 'num', offer: 'num', rate: 'num', term: 'num' },
+    results: { value: 'num', allInPayment: 'num', verdict: 'str', priceCheck: 'str', fitCheck: 'str', negoCheck: 'str', isSample: 'bool' }
+  }
+};
+
+async function handleRun(req, res) {
+  let raw = '';
+  req.on('data', chunk => {
+    raw += chunk;
+    if (raw.length > 20000) req.destroy();
+  });
+  req.on('end', async () => {
+    let body;
+    try {
+      body = JSON.parse(raw || '{}');
+    } catch (e) {
+      return sendJson(res, 400, { ok: false, error: 'invalid_json' });
+    }
+    const tool = String(body.tool || '').trim();
+    const spec = RUN_SPECS[tool];
+    if (!spec) {
+      return sendJson(res, 400, { ok: false, error: 'unknown_tool' });
+    }
+    const emailRaw = String(body.email || '').trim().slice(0, 120);
+    const zipRaw = String(body.zip || '').trim();
+    const run = {
+      eventType: 'tool_run',
+      tool,
+      email: /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(emailRaw) ? emailRaw : '',
+      zip: /^\d{5}(-\d{4})?$/.test(zipRaw) ? zipRaw : '',
+      inputs: cleanFields(body.inputs, spec.inputs),
+      results: cleanFields(body.results, spec.results),
+      timestamp: new Date().toISOString(),
+      deliveryStatus: 'stored_only'
+    };
+    const webhook = process.env.CC360_WEBHOOK_URL;
+    if (webhook) {
+      try {
+        const resp = await fetchWithTimeout(webhook, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(run)
+        }, 5000);
+        run.deliveryStatus = resp.ok ? 'sent_to_cc360' : 'cc360_failed';
+      } catch (e) {
+        run.deliveryStatus = 'cc360_failed';
+      }
+    }
+    const runs = readJson(RUNS_FILE, []);
+    runs.push(run);
+    try {
+      writeJson(RUNS_FILE, runs);
+    } catch (e) {
+      return sendJson(res, 500, { ok: false, error: 'storage_failed' });
+    }
+    return sendJson(res, 200, { ok: true, deliveryStatus: run.deliveryStatus });
   });
 }
 
@@ -445,6 +547,9 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === 'POST' && pathname === '/api/leads') {
       return handleLead(req, res);
+    }
+    if (req.method === 'POST' && pathname === '/api/runs') {
+      return handleRun(req, res);
     }
     if (req.method === 'GET') {
       const pageFor = {
