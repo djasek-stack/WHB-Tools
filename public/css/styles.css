@@ -276,3 +276,6 @@ footer.site { border-top: 1px solid var(--line); margin-top: 36px; padding-top: 
 footer.site a { color: var(--steel); }
 .disclaimer { font-size: 0.88rem; color: var(--muted); }
 .hidden { display: none !important; }
+
+/* Free-run lock: freeze results until the visitor saves */
+.locked-blur { filter: blur(7px); pointer-events: none; user-select: none; }
