@@ -9,11 +9,15 @@ on Render under your own domain:
 - **Deal Analyzer** (`/deal-analyzer`) — a verdict on a specific home, from its
   property record and comparable sales.
 
-Both tools sit behind the same short lead form (first name + email; phone
-optional). One form unlocks both tools on that visitor's device. The form
-carries the full sharing/consent wording, and the "share my information"
-checkbox is optional — only visitors who check it can be shared with partner
-lenders and agents.
+Both tools are open — no form up front. A visitor gets 2 free runs per
+tool; after the first, a "Save your numbers" panel offers to keep their
+numbers in exchange for an email (first name, phone, and the ZIP they're
+shopping in are optional), and once the 2 free runs are used up the tool
+locks until they save. Saving stores the lead and attaches their runs to
+it; on that device, the tool stays unlocked and later runs save to the
+same email automatically. The save form carries the full sharing/consent
+wording, and the "share my information" checkbox is optional — only
+visitors who check it can be shared with partner lenders and agents.
 
 The server is plain Node.js with **no libraries to install** and no build
 step. It runs with `npm start`.
@@ -54,10 +58,11 @@ repository" option), your Render account, and about 10 minutes.
 
 ## Test it like a visitor
 
-1. Open the hub, click **Deal Analyzer**, then **Get free access**. Fill in
-   the form (use your own name/email) and unlock. Search a real address —
-   you should get the property snapshot, comparable homes, and the
-   traffic-light verdict. Search a made-up address — you should get a
+1. Open the hub, click **Deal Analyzer**. The tool is open — search a real
+   address right away: you should get the property snapshot, comparable
+   homes, and the traffic-light verdict, and then a "Save your numbers"
+   panel asking for your email. Save with your own email and check the
+   lead and the run landed. Search a made-up address — you should get a
    "couldn't find that home" message, not fake data.
 2. Open **Know Your Numbers**. The example numbers already filled in
    ($7,000 pay, $500 debts, $20,000 down, $2,000 rent) should produce a
@@ -70,8 +75,15 @@ repository" option), your Render account, and about 10 minutes.
 ## Where the leads go
 
 - Every form submission is stored in the app in `data/leads.json`, with the
-  visitor's name, email, phone, whether they checked the share box, which
-  tool they came from, the time, and the consent version (`consent_v1`).
+  visitor's name, email, phone, ZIP code where they're looking to buy (if
+  they gave it), whether they checked the share box, which tool they came
+  from, the time, and the consent version (`consent_v1`).
+- Every time a visitor runs a tool, the numbers they entered and the
+  results they got are stored in `data/runs.json`, tied to their lead
+  email and ZIP. If `CC360_WEBHOOK_URL` is set, runs are also sent there
+  with `eventType: "tool_run"` — ask Michael to add `zip` to the lead
+  mapping and, if he wants the numbers on the contact record, map the
+  run fields too.
 - If `CC360_WEBHOOK_URL` is set, the same lead is also sent to Course
   Creator 360 at the moment it's submitted, and its stored record is
   marked `sent_to_cc360` (or `cc360_failed` if the send failed). If the
