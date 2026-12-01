@@ -22,19 +22,19 @@
   }
 
   function workingRate() {
-    var override = parseFloat($('in-rate-override').value);
-    return (Number.isFinite(override) && override > 0) ? override : avgRate;
+    var v = parseFloat($('in-rate').value);
+    return (Number.isFinite(v) && v > 0) ? v : avgRate;
   }
 
-  function renderRateLine() {
-    var el = $('rate-line');
+  function renderRateNote() {
+    var el = $('rate-note');
+    if (!el) return;
     if (rateIsFallback) {
-      el.innerHTML = '<strong>Example 30-year rate: ' + avgRate.toFixed(2) + '%</strong> ' +
-        '<span class="hint">(the live national average was not available just now, so this example rate is pre-filled — enter a lender quote in Fine-tune if you have one)</span>';
+      el.textContent = 'Pre-filled with an example rate (the live national average was not available just now) — change it if a lender has quoted you.';
     } else {
       var when = rateWeekOf ? new Date(rateWeekOf + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : '';
-      el.innerHTML = '<strong>Today\'s average 30-year rate: ' + avgRate.toFixed(2) + '%</strong>' +
-        (when ? ' <span class="hint">(Freddie Mac weekly average, week of ' + esc(when) + ')</span>' : '');
+      el.textContent = 'Pre-filled with today\'s national average 30-year rate' +
+        (when ? ' (Freddie Mac, week of ' + when + ')' : '') + ' — change it if a lender has quoted you.';
     }
   }
 
@@ -172,14 +172,13 @@
         }
       })
       .catch(function () { /* fallback rate already in place */ })
-      .then(function () { renderRateLine(); compute(); });
+      .then(function () {
+        $('in-rate').value = avgRate.toFixed(2);
+        renderRateNote();
+        compute();
+      });
 
     $('kyn-form').addEventListener('input', function () { userEdited = true; compute(); });
-    $('rate-clear').addEventListener('click', function () {
-      $('in-rate-override').value = '';
-      userEdited = true;
-      compute();
-    });
 
     // Free-run lock: after the 2nd run, freeze until they save.
     function applyLock() {

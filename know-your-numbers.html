@@ -41,20 +41,15 @@
 
       <div class="card step">
         <h2>Step 2 — The loan and the home</h2>
-        <p id="rate-line"><strong>Today's average 30-year rate:</strong> loading…</p>
-        <p class="hint">30-year fixed, pre-filled with the national average so you never have to
-        guess a rate. If a lender has quoted you a rate, you can use yours instead in
-        Fine-tune below.</p>
+        <label>Interest rate <span class="hint">(%, 30-year fixed)</span>
+          <input type="number" id="in-rate" value="6.50" step="0.01" min="0" inputmode="decimal"></label>
+        <p class="hint" id="rate-note">Pre-filled with today's national average rate — change it if a lender has quoted you a different rate.</p>
         <label>Price of a home you're looking at <span class="hint">(optional — we'll check it against your numbers)</span>
           <input type="number" id="in-looking" placeholder="e.g. 300000" min="0" inputmode="numeric"></label>
       </div>
 
       <details class="finetune" id="finetune">
         <summary>Show details — fine-tune the numbers</summary>
-        <h3>Your own rate quote</h3>
-        <label>Rate a lender quoted you <span class="hint">(%, leave blank to use the average)</span>
-          <input type="number" id="in-rate-override" step="0.01" min="0" inputmode="decimal"></label>
-        <button type="button" id="rate-clear" class="btn secondary small">Use the average instead</button>
         <h3>Taxes &amp; insurance</h3>
         <div class="grid2">
           <div><label>Property tax rate <span class="hint">(% of price per year)</span>
