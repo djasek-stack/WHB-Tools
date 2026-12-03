@@ -81,10 +81,29 @@
       document.dispatchEvent(new CustomEvent('whb:first-run'));
     }
     html += '<p>Your comfortable monthly housing budget is <strong>' + money(b.comfortable) + '</strong> ' +
-      '(28% of your pay, checked against the 36% rule lenders use).</p>';
-    html += '<p class="big-number">' + money(price) + '</p>';
-    html += '<p>That\'s the home price that fits your life, with <strong>' + money(down) + '</strong> down ' +
-      'at a ' + rate.toFixed(2) + '% rate.</p>';
+      '(28% of your pay, checked against the 36% rule lenders use). Here are your numbers:</p>';
+
+    // Headline stat tiles — the numbers a visitor came for, big and up top.
+    var frontDTI = a.total / pay * 100;
+    var backDTI = (a.total + debts) / pay * 100;
+    function tile(label, value, sub, feature) {
+      return '<div class="stat' + (feature ? ' feature' : '') + '">' +
+        '<div class="stat-label">' + label + '</div>' +
+        '<div class="stat-value">' + value + '</div>' +
+        '<div class="stat-sub">' + sub + '</div></div>';
+    }
+    html += '<div class="stat-grid">' +
+      tile('Home price that fits you', money(price),
+        'with ' + money(down) + ' down at a ' + rate.toFixed(2) + '% rate', true) +
+      tile('All-in monthly payment', money(a.total) + '<span class="per">/mo</span>',
+        'principal &amp; interest, taxes, insurance' + (a.pmi > 0 ? ', and PMI' : '')) +
+      tile('Housing ratio (DTI)', frontDTI.toFixed(1) + '%',
+        'of your pay goes to housing — 28% or less is the comfort zone') +
+      tile('Total debt ratio (DTI)', backDTI.toFixed(1) + '%',
+        'housing plus your other debts — lenders cap this at 36%') +
+      tile('Cash to close', money(cash.total),
+        money(cash.downPayment) + ' down + ' + money(cash.closingCosts) + ' closing costs') +
+      '</div>';
 
     html += '<h3>Your all-in monthly payment</h3>';
     html += '<table class="breakdown">' +
