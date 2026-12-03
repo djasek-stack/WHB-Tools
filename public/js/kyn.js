@@ -22,19 +22,19 @@
   }
 
   function workingRate() {
-    var override = parseFloat($('in-rate-override').value);
-    return (Number.isFinite(override) && override > 0) ? override : avgRate;
+    var v = parseFloat($('in-rate').value);
+    return (Number.isFinite(v) && v > 0) ? v : avgRate;
   }
 
-  function renderRateLine() {
-    var el = $('rate-line');
+  function renderRateNote() {
+    var el = $('rate-note');
+    if (!el) return;
     if (rateIsFallback) {
-      el.innerHTML = '<strong>Example 30-year rate: ' + avgRate.toFixed(2) + '%</strong> ' +
-        '<span class="hint">(the live national average was not available just now, so this example rate is pre-filled — enter a lender quote in Fine-tune if you have one)</span>';
+      el.textContent = 'Pre-filled with an example rate (the live national average was not available just now) — change it if a lender has quoted you.';
     } else {
       var when = rateWeekOf ? new Date(rateWeekOf + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : '';
-      el.innerHTML = '<strong>Today\'s average 30-year rate: ' + avgRate.toFixed(2) + '%</strong>' +
-        (when ? ' <span class="hint">(Freddie Mac weekly average, week of ' + esc(when) + ')</span>' : '');
+      el.textContent = 'Pre-filled with today\'s national average 30-year rate' +
+        (when ? ' (Freddie Mac, week of ' + when + ')' : '') + ' — change it if a lender has quoted you.';
     }
   }
 
@@ -81,17 +81,36 @@
       document.dispatchEvent(new CustomEvent('whb:first-run'));
     }
     html += '<p>Your comfortable monthly housing budget is <strong>' + money(b.comfortable) + '</strong> ' +
-      '(28% of your pay, checked against the 36% rule lenders use).</p>';
-    html += '<p class="big-number">' + money(price) + '</p>';
-    html += '<p>That\'s the home price that fits your life, with <strong>' + money(down) + '</strong> down ' +
-      'at a ' + rate.toFixed(2) + '% rate.</p>';
+      '(28% of your pay, checked against the 36% rule lenders use). Here are your numbers:</p>';
+
+    // Headline stat tiles — the numbers a visitor came for, big and up top.
+    var frontDTI = a.total / pay * 100;
+    var backDTI = (a.total + debts) / pay * 100;
+    function tile(label, value, sub, feature) {
+      return '<div class="stat' + (feature ? ' feature' : '') + '">' +
+        '<div class="stat-label">' + label + '</div>' +
+        '<div class="stat-value">' + value + '</div>' +
+        '<div class="stat-sub">' + sub + '</div></div>';
+    }
+    html += '<div class="stat-grid">' +
+      tile('Home price that fits you', money(price),
+        'with ' + money(down) + ' down at a ' + rate.toFixed(2) + '% rate', true) +
+      tile('All-in monthly payment', money(a.total) + '<span class="per">/mo</span>',
+        'principal &amp; interest, taxes, insurance' + (a.pmi > 0 ? ', and PMI' : '')) +
+      tile('Housing ratio (DTI)', frontDTI.toFixed(1) + '%',
+        'of your pay goes to housing — 28% or less is the comfort zone') +
+      tile('Total debt ratio (DTI)', backDTI.toFixed(1) + '%',
+        'housing plus your other debts — lenders cap this at 36%') +
+      tile('Cash to close', money(cash.total),
+        money(cash.downPayment) + ' down + ' + money(cash.closingCosts) + ' closing costs') +
+      '</div>';
 
     html += '<h3>Your all-in monthly payment</h3>';
     html += '<table class="breakdown">' +
       '<tr><td>Principal &amp; interest</td><td>' + money(a.pi) + '</td></tr>' +
       '<tr><td>Property taxes</td><td>' + money(a.taxes) + '</td></tr>' +
       '<tr><td>Home insurance</td><td>' + money(a.insurance) + '</td></tr>' +
-      (a.pmi > 0 ? '<tr><td>PMI (until you reach 20% equity)</td><td>' + money(a.pmi) + '</td></tr>' : '') +
+      (a.pmi > 0 ? '<tr><td>Mortgage insurance (PMI, until you reach 20% equity)</td><td>' + money(a.pmi) + '</td></tr>' : '') +
       '<tr class="total"><td>All-in payment</td><td>' + money(a.total) + '/mo</td></tr></table>';
 
     html += '<div class="warn"><strong>Approved doesn\'t mean comfortable.</strong> A lender using only the ' +
@@ -140,19 +159,28 @@
     if (window.WHBTrack && userEdited) {
       var trackInputs = { pay: pay, debts: debts, down: down, rent: rent, rate: rate };
       if (Number.isFinite(looking) && looking > 0) trackInputs.lookingPrice = looking;
+      var zipVal = ($('in-zip').value || '').trim();
+      if (/^\d{5}$/.test(zipVal)) trackInputs.zip = zipVal;
+      // The ZIP rides along with the run but doesn't count as a new run by itself.
+      var keyInputs = { pay: pay, debts: debts, down: down, rent: rent, rate: rate };
+      if (Number.isFinite(looking) && looking > 0) keyInputs.lookingPrice = looking;
       window.WHBTrack.run('know-your-numbers', trackInputs, {
         comfortableBudget: b.comfortable,
         homePrice: price,
         allInPayment: a.total,
         lenderMaxPrice: lenderPrice,
         cashToClose: cash.total
-      }, JSON.stringify(trackInputs));
+      }, JSON.stringify(keyInputs));
     }
 
     $('results').innerHTML = html;
   }
 
   document.addEventListener('DOMContentLoaded', function () {
+    try {
+      var savedZip = window.localStorage.getItem('whbLeadZip');
+      if (savedZip) $('in-zip').value = savedZip;
+    } catch (e) { /* storage unavailable — no prefill */ }
     fetch('/api/rates')
       .then(function (r) { return r.json(); })
       .then(function (j) {
@@ -163,14 +191,13 @@
         }
       })
       .catch(function () { /* fallback rate already in place */ })
-      .then(function () { renderRateLine(); compute(); });
+      .then(function () {
+        $('in-rate').value = avgRate.toFixed(2);
+        renderRateNote();
+        compute();
+      });
 
     $('kyn-form').addEventListener('input', function () { userEdited = true; compute(); });
-    $('rate-clear').addEventListener('click', function () {
-      $('in-rate-override').value = '';
-      userEdited = true;
-      compute();
-    });
 
     // Free-run lock: after the 2nd run, freeze until they save.
     function applyLock() {
