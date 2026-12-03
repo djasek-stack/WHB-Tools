@@ -253,8 +253,21 @@ details.finetune summary { cursor: pointer; font-weight: 800; color: var(--navy)
   margin: 22px 0;
   background: #fffdf6;
 }
-.results h2 { margin-top: 0; }
+.results h2 { margin-top: 0; font-size: 1.6rem; }
 .big-number { font-size: 2rem; font-weight: 800; color: var(--navy); }
+
+/* Headline stat tiles at the top of the results */
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 16px 0 8px; }
+.stat { background: #fff; border: 1px solid var(--line); border-top: 5px solid var(--steel); border-radius: 12px; padding: 14px 16px; box-shadow: var(--shadow-sm); }
+.stat-label { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+.stat-value { font-size: 1.75rem; font-weight: 800; color: var(--navy); line-height: 1.15; margin: 4px 0 3px; font-variant-numeric: tabular-nums; }
+.stat-value .per { font-size: 1rem; font-weight: 700; }
+.stat-sub { font-size: 0.85rem; color: var(--muted); line-height: 1.4; }
+.stat.feature { grid-column: span 2; background: var(--navy); border-top-color: var(--gold); }
+.stat.feature .stat-label { color: var(--gold); }
+.stat.feature .stat-value { color: #fff; font-size: 2.4rem; }
+.stat.feature .stat-sub { color: #cfdde8; }
+@media (max-width: 480px) { .stat.feature { grid-column: span 1; } }
 table.breakdown { width: 100%; border-collapse: collapse; margin: 10px 0; }
 table.breakdown td, table.breakdown th { padding: 6px 4px; border-bottom: 1px solid var(--line); text-align: left; }
 table.breakdown td:last-child, table.breakdown th:last-child { text-align: right; font-variant-numeric: tabular-nums; }
